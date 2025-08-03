@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Georgia Voter Registration Check</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: linear-gradient(135deg, #1f4788 0%, #2c5aa0 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+
+      .header {
+        background: #1f4788;
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+
+      .header p {
+        font-size: 16px;
+        opacity: 0.9;
+        line-height: 1.5;
+      }
+
+      .form-container {
+        padding: 40px;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+        font-size: 15px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #e1e5e9;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+        background: #f8f9fa;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #1f4788;
+        background: white;
+      }
+
+      .submit-btn {
+        width: 100%;
+        background: #1f4788;
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        margin-top: 10px;
+      }
+
+      .submit-btn:hover {
+        background: #1a3d75;
+      }
+
+      .submit-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .result {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+        display: none;
+      }
+
+      .result.warning {
+        background: #fff3cd;
+        border: 2px solid #ffeaa7;
+        color: #856404;
+      }
+
+      .result.success {
+        background: #d4edda;
+        border: 2px solid #c3e6cb;
+        color: #155724;
+      }
+
+      .result.error {
+        background: #f8d7da;
+        border: 2px solid #f5c6cb;
+        color: #721c24;
+      }
+
+      .warning-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+      }
+
+      .footer {
+        background: #f8f9fa;
+        padding: 20px;
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .footer a {
+        color: #1f4788;
+        text-decoration: none;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #1f4788;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Are you on the 2025 voter purge list?</h1>
+        <p>
+          Verify if your voter registration may have been flagged for
+          cancellation in Georgia
+        </p>
+      </div>
+
+      <div class="form-container">
+        <form id="voterForm">
+          <div class="form-group">
+            <label for="firstInitial">First Initial</label>
+            <input type="text" id="firstInitial" maxlength="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" required />
+          </div>
+
+          <div class="form-group">
+            <label for="birthYear">Birth Year</label>
+            <input type="text" id="birthYear" maxlength="4" required />
+          </div>
+
+          <div class="form-group">
+            <label for="zipCode">ZIP Code</label>
+            <input type="text" id="zipCode" maxlength="5" required />
+          </div>
+
+          <div class="form-group">
+            <label for="county">County</label>
+            <select id="county" required>
+              <option value="">Select County</option>
+              <option value="APPLING">Appling</option>
+              <option value="ATKINSON">Atkinson</option>
+              <option value="BACON">Bacon</option>
+              <option value="BAKER">Baker</option>
+              <option value="BALDWIN">Baldwin</option>
+              <option value="BANKS">Banks</option>
+              <option value="BARROW">Barrow</option>
+              <option value="BARTOW">Bartow</option>
+              <option value="BEN HILL">Ben Hill</option>
+              <option value="BERRIEN">Berrien</option>
+              <option value="BIBB">Bibb</option>
+              <option value="BLECKLEY">Bleckley</option>
+              <option value="BRANTLEY">Brantley</option>
+              <option value="BROOKS">Brooks</option>
+              <option value="BRYAN">Bryan</option>
+              <option value="BULLOCH">Bulloch</option>
+              <option value="BURKE">Burke</option>
+              <option value="BUTTS">Butts</option>
+              <option value="CALHOUN">Calhoun</option>
+              <option value="CAMDEN">Camden</option>
+              <option value="CANDLER">Candler</option>
+              <option value="CARROLL">Carroll</option>
+              <option value="CATOOSA">Catoosa</option>
+              <option value="CHARLTON">Charlton</option>
+              <option value="CHATHAM">Chatham</option>
+              <option value="CHATTAHOOCHEE">Chattahoochee</option>
+              <option value="CHATTOOGA">Chattooga</option>
+              <option value="CHEROKEE">Cherokee</option>
+              <option value="CLARKE">Clarke</option>
+              <option value="CLAY">Clay</option>
+              <option value="CLAYTON">Clayton</option>
+              <option value="CLINCH">Clinch</option>
+              <option value="COBB">Cobb</option>
+              <option value="COFFEE">Coffee</option>
+              <option value="COLQUITT">Colquitt</option>
+              <option value="COLUMBIA">Columbia</option>
+              <option value="COOK">Cook</option>
+              <option value="COWETA">Coweta</option>
+              <option value="CRAWFORD">Crawford</option>
+              <option value="CRISP">Crisp</option>
+              <option value="DADE">Dade</option>
+              <option value="DAWSON">Dawson</option>
+              <option value="DECATUR">Decatur</option>
+              <option value="DEKALB">DeKalb</option>
+              <option value="DODGE">Dodge</option>
+              <option value="DOOLY">Dooly</option>
+              <option value="DOUGHERTY">Dougherty</option>
+              <option value="DOUGLAS">Douglas</option>
+              <option value="EARLY">Early</option>
+              <option value="ECHOLS">Echols</option>
+              <option value="EFFINGHAM">Effingham</option>
+              <option value="ELBERT">Elbert</option>
+              <option value="EMANUEL">Emanuel</option>
+              <option value="EVANS">Evans</option>
+              <option value="FANNIN">Fannin</option>
+              <option value="FAYETTE">Fayette</option>
+              <option value="FLOYD">Floyd</option>
+              <option value="FORSYTH">Forsyth</option>
+              <option value="FRANKLIN">Franklin</option>
+              <option value="FULTON">Fulton</option>
+              <option value="GILMER">Gilmer</option>
+              <option value="GLASCOCK">Glascock</option>
+              <option value="GLYNN">Glynn</option>
+              <option value="GORDON">Gordon</option>
+              <option value="GRADY">Grady</option>
+              <option value="GREENE">Greene</option>
+              <option value="GWINNETT">Gwinnett</option>
+              <option value="HABERSHAM">Habersham</option>
+              <option value="HALL">Hall</option>
+              <option value="HANCOCK">Hancock</option>
+              <option value="HARALSON">Haralson</option>
+              <option value="HARRIS">Harris</option>
+              <option value="HART">Hart</option>
+              <option value="HEARD">Heard</option>
+              <option value="HENRY">Henry</option>
+              <option value="HOUSTON">Houston</option>
+              <option value="IRWIN">Irwin</option>
+              <option value="JACKSON">Jackson</option>
+              <option value="JASPER">Jasper</option>
+              <option value="JEFF DAVIS">Jeff Davis</option>
+              <option value="JEFFERSON">Jefferson</option>
+              <option value="JENKINS">Jenkins</option>
+              <option value="JOHNSON">Johnson</option>
+              <option value="JONES">Jones</option>
+              <option value="LAMAR">Lamar</option>
+              <option value="LANIER">Lanier</option>
+              <option value="LAURENS">Laurens</option>
+              <option value="LEE">Lee</option>
+              <option value="LIBERTY">Liberty</option>
+              <option value="LINCOLN">Lincoln</option>
+              <option value="LONG">Long</option>
+              <option value="LOWNDES">Lowndes</option>
+              <option value="LUMPKIN">Lumpkin</option>
+              <option value="MACON">Macon</option>
+              <option value="MADISON">Madison</option>
+              <option value="MARION">Marion</option>
+              <option value="MCDUFFIE">McDuffie</option>
+              <option value="MCINTOSH">McIntosh</option>
+              <option value="MERIWETHER">Meriwether</option>
+              <option value="MILLER">Miller</option>
+              <option value="MITCHELL">Mitchell</option>
+              <option value="MONROE">Monroe</option>
+              <option value="MONTGOMERY">Montgomery</option>
+              <option value="MORGAN">Morgan</option>
+              <option value="MURRAY">Murray</option>
+              <option value="MUSCOGEE">Muscogee</option>
+              <option value="NEWTON">Newton</option>
+              <option value="OCONEE">Oconee</option>
+              <option value="OGLETHORPE">Oglethorpe</option>
+              <option value="PAULDING">Paulding</option>
+              <option value="PEACH">Peach</option>
+              <option value="PICKENS">Pickens</option>
+              <option value="PIERCE">Pierce</option>
+              <option value="PIKE">Pike</option>
+              <option value="POLK">Polk</option>
+              <option value="PULASKI">Pulaski</option>
+              <option value="PUTNAM">Putnam</option>
+              <option value="QUITMAN">Quitman</option>
+              <option value="RABUN">Rabun</option>
+              <option value="RANDOLPH">Randolph</option>
+              <option value="RICHMOND">Richmond</option>
+              <option value="ROCKDALE">Rockdale</option>
+              <option value="SCHLEY">Schley</option>
+              <option value="SCREVEN">Screven</option>
+              <option value="SEMINOLE">Seminole</option>
+              <option value="SPALDING">Spalding</option>
+              <option value="STEPHENS">Stephens</option>
+              <option value="STEWART">Stewart</option>
+              <option value="SUMTER">Sumter</option>
+              <option value="TALBOT">Talbot</option>
+              <option value="TALIAFERRO">Taliaferro</option>
+              <option value="TATTNALL">Tattnall</option>
+              <option value="TAYLOR">Taylor</option>
+              <option value="TELFAIR">Telfair</option>
+              <option value="TERRELL">Terrell</option>
+              <option value="THOMAS">Thomas</option>
+              <option value="TIFT">Tift</option>
+              <option value="TOOMBS">Toombs</option>
+              <option value="TOWNS">Towns</option>
+              <option value="TREUTLEN">Treutlen</option>
+              <option value="TROUP">Troup</option>
+              <option value="TURNER">Turner</option>
+              <option value="TWIGGS">Twiggs</option>
+              <option value="UNION">Union</option>
+              <option value="UPSON">Upson</option>
+              <option value="WALKER">Walker</option>
+              <option value="WALTON">Walton</option>
+              <option value="WARE">Ware</option>
+              <option value="WARREN">Warren</option>
+              <option value="WASHINGTON">Washington</option>
+              <option value="WAYNE">Wayne</option>
+              <option value="WEBSTER">Webster</option>
+              <option value="WHEELER">Wheeler</option>
+              <option value="WHITE">White</option>
+              <option value="WHITFIELD">Whitfield</option>
+              <option value="WILCOX">Wilcox</option>
+              <option value="WILKES">Wilkes</option>
+              <option value="WILKINSON">Wilkinson</option>
+              <option value="WORTH">Worth</option>
+            </select>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            Check Registration Status
+          </button>
+        </form>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Checking your registration...</p>
+        </div>
+
+        <div class="result" id="result"></div>
+      </div>
+
+      <div class="footer">
+        <p>
+          <strong>Privacy Notice:</strong> This tool does not store or retain
+          any personally identifiable information submitted through this form.
+        </p>
+        <p>
+          For official verification, visit the Secretary of State's
+          <a href="https://mvp.sos.ga.gov/" target="_blank">My Voter Page</a>.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        return hashHex;
+      }
+
+      document
+        .getElementById("voterForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const firstInitial = document
+            .getElementById("firstInitial")
+            .value.trim()
+            .toUpperCase();
+          const lastName = document
+            .getElementById("lastName")
+            .value.trim()
+            .toUpperCase();
+          const birthYear = document
+            .getElementById("birthYear")
+            .value.trim()
+            .toUpperCase();
+          const zipCode = document
+            .getElementById("zipCode")
+            .value.trim()
+            .toUpperCase();
+          const county = document
+            .getElementById("county")
+            .value.trim()
+            .toUpperCase();
+
+          if (!firstInitial || !lastName || !birthYear || !zipCode || !county) {
+            showResult("Please fill in all fields.", "error");
+            return;
+          }
+
+          // Validate birth year
+          const birthYearNum = parseInt(birthYear);
+          if (
+            isNaN(birthYearNum) ||
+            birthYearNum > 2007 ||
+            birthYearNum < 1900
+          ) {
+            showResult("Please enter a valid birth year.", "error");
+            return;
+          }
+
+          document.getElementById("loading").style.display = "block";
+          document.getElementById("result").style.display = "none";
+
+          try {
+            // Hash the location key to find the correct JSON file
+            const locationKey = await sha256(`${zipCode}-${county}`);
+            const jsonPath = `output/${locationKey}.json`;
+
+            // Fetch the JSON file
+            const response = await fetch(jsonPath);
+            if (!response.ok) {
+              if (response.status === 404) {
+                showResult(
+                  `
+                            <strong>Your name was not found on the 2025 voter purge list.</strong>
+                            <br><br>
+                            If you'd like to double check, you can also confirm your voter registration status on the Secretary of State's My Voter Page at:
+                            <br><br>
+                            <a href="https://mvp.sos.ga.gov/" target="_blank" style="color: #1f4788; font-weight: bold;">https://mvp.sos.ga.gov/</a>
+                        `,
+                  "success"
+                );
+                document.getElementById("loading").style.display = "none";
+                return;
+              }
+              throw new Error("Data file not found");
+            }
+
+            const voterHashes = await response.json();
+
+            // Hash the voter data
+            const voterData = `${firstInitial}-${lastName}-${birthYear}-${zipCode}-${county}`;
+            const voterHash = await sha256(voterData);
+
+            // Check if hash exists in the array
+            const isFound = voterHashes.includes(voterHash);
+
+            if (isFound) {
+              showResult(
+                `
+                        <div class="warning-icon">⚠️</div>
+                        <strong>Your registration may be at risk of being cancelled.</strong>
+                        <br><br>
+                        For next steps, log into your My Voter Page at the Secretary of State's website to confirm:
+                        <br><br>
+                        <a href="https://mvp.sos.ga.gov/" target="_blank" style="color: #1f4788; font-weight: bold;">https://mvp.sos.ga.gov</a>
+                        <br><br>
+                        If it says "inactive," you will need to take additional steps to update your registration.
+                        <br><br>
+                        Do you have questions about why your voter registration may be cancelled or need help registering?
+                        <br><br>
+                        <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; padding: 15px; margin: 10px 0; text-align: center;">
+                            <strong style="font-size: 18px; color: #856404;">Call the Georgia Voter Protection Hotline:</strong>
+                            <br>
+                            <span style="font-size: 24px; font-weight: bold; color: #1f4788;">888-730-5816</span>
+                        </div>
+                    `,
+                "warning"
+              );
+            } else {
+              showResult(
+                `
+                        <strong>Your name was not found on the 2025 voter purge list.</strong>
+                        <br><br>
+                        If you'd like to double check, you can also confirm your voter registration status on the Secretary of State's My Voter Page at:
+                        <br><br>
+                        <a href="https://mvp.sos.ga.gov/" target="_blank" style="color: #1f4788; font-weight: bold;">https://mvp.sos.ga.gov/</a>
+                    `,
+                "success"
+              );
+            }
+          } catch (error) {
+            showResult(
+              "Unable to check registration status. Please try again later or verify directly with the Secretary of State.",
+              "error"
+            );
+          }
+
+          document.getElementById("loading").style.display = "none";
+        });
+
+      function showResult(message, type) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = message;
+        resultDiv.className = `result ${type}`;
+        resultDiv.style.display = "block";
+        resultDiv.scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Auto-uppercase inputs
+      document
+        .getElementById("firstInitial")
+        .addEventListener("input", function (e) {
+          e.target.value = e.target.value.toUpperCase();
+        });
+
+      document
+        .getElementById("lastName")
+        .addEventListener("input", function (e) {
+          e.target.value = e.target.value.toUpperCase();
+        });
+    </script>
+  </body>
+</html>
